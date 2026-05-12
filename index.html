@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEARIFY MEDIA — Résumé Phase 0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #171717;
+      --text-secondary: #4d4d4d;
+      --text-muted: #666666;
+      --border: rgba(0, 0, 0, 0.08);
+      --accent: #D4A574;
+      --accent-dark: #0A0A0F;
+      --badge-bg: #ebf5ff;
+      --badge-text: #0068d6;
+      --success: #00d084;
+      --focus: hsla(212, 100%, 48%, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .deck-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 120px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+    }
+
+    .slide.active { display: flex; }
+
+    /* Typography */
+    .display {
+      font-size: clamp(36px, 4vw, 48px);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -2.4px;
+      color: var(--text);
+    }
+
+    .heading {
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -1.6px;
+      color: var(--text);
+    }
+
+    .subheading {
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.8px;
+      color: var(--text-secondary);
+    }
+
+    .body {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .body-small {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .mono {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Components */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .badge-accent {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow:
+        rgba(0,0,0,0.08) 0px 0px 0px 1px,
+        rgba(0,0,0,0.04) 0px 2px 2px,
+        rgba(0,0,0,0.04) 0px 8px 8px -8px,
+        #fafafa 0px 0px 0px 1px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      width: 100%;
+      margin-top: 48px;
+    }
+
+    .card-grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -2.4px;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--text);
+      margin: 48px 0;
+      opacity: 0.1;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 100;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(10px);
+      padding: 12px 24px;
+      border-radius: 100px;
+      box-shadow: rgba(0,0,0,0.08) 0px 0px 0px 1px;
+    }
+
+    .nav button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Geist', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .nav button:hover {
+      color: var(--text);
+      background: rgba(0,0,0,0.04);
+    }
+
+    .nav button.active {
+      color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .slide-counter {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    /* Slide specific layouts */
+    .hero-content {
+      text-align: center;
+      max-width: 800px;
+    }
+
+    .hero-content .display {
+      margin-bottom: 24px;
+    }
+
+    .hero-content .subheading {
+      margin-bottom: 48px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      width: 100%;
+      align-items: start;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .list-number {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(212, 165, 116, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .check {
+      color: var(--success);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .phase-badge {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 6px 14px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1024px) {
+      .slide { padding: 60px 40px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; gap: 32px; }
+      .nav { bottom: 20px; padding: 8px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="deck-container">
+    <!-- Slide 1: Title -->
+    <div class="slide active" data-slide="1">
+      <div class="hero-content">
+        <div class="badge badge-accent">Phase 0 Terminée</div>
+        <h1 class="display">BEARIFY MEDIA</h1>
+        <p class="subheading">Nouvelle offre : Site de prise de RDV</p>
+        <div class="divider" style="margin: 32px auto; max-width: 200px;"></div>
+        <p class="body">Objectif 90 jours : 3-5 clients payants<br>Process industrialisé · Présence commerciale active</p>
+        <div style="margin-top: 48px; display: flex; gap: 48px; justify-content: center;">
+          <div class="stat">
+            <div class="stat-number">290€</div>
+            <div class="stat-label">Frais d'installation</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">59€</div>
+            <div class="stat-label">Par mois</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">90j</div>
+            <div class="stat-label">Pour valider le modèle</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Ce qui a été fait -->
+    <div class="slide" data-slide="2">
+      <div style="width: 100%; max-width: 1000px;">
+        <div class="phase-header">
+          <span class="phase-badge">Livrables</span>
+          <h2 class="heading">3 documents clés produits</h2>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <div class="mono" style="color: var(--accent); margin-bottom: 12px;">01. Cadrage Business</div>
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 12px;">BEARIFY RDV</h3>
+            <p class="body-small">Positionnement, persona "Léa", offre détaillée, arguments de vente, 5 objections + réponses, politique de modifs.</p>
+          </div>
+          <div class="card">
+            <div class="mono" style="color: var(--accent); margin-bottom: 12px;">02. Kit Juridique</div>
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 12px;">Contrat & CGV</h3>
+            <p class="body-small">Contrat de prestation complet, CGV abonnement, checklist juridique, modèle de devis. ⚠️ À valider par avocat.</p>
+          </div>
+          <div class="card">
+            <div class="mono" style="color: var(--accent); margin-bottom: 12px;">03. Charte Graphique</div>
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 12px;">Identité visuelle</h3>
+            <p class="body-small">Palette "Nuit Dorée", typographie Playfair Display + Inter, direction élégant/rassurant/transformant.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: L'offre -->
+    <div class="slide" data-slide="3">
+      <div style="width: 100%; max-width: 1000px;">
+        <div class="phase-header">
+          <span class="phase-badge">L'offre</span>
+          <h2 class="heading">Site de prise de RDV</h2>
+        </div>
+        <div class="two-col">
+          <div>
+            <p class="body" style="margin-bottom: 24px;"><strong>Pour qui ?</strong> Esthéticiennes, coiffeurs, prothésistes ongulaires, coachs, tatoueurs, ostéos...</p>
+            <p class="body" style="margin-bottom: 24px;"><strong>Le problème :</strong> Ils perdent du temps avec les RDV par SMS/Insta, manquent de visibilité, et les solutions existantes prennent des commissions.</p>
+            <p class="body"><strong>Notre solution :</strong> Un site vitrine professionnel + système de réservation en ligne, clé en main, sans commission.</p>
+          </div>
+          <div>
+            <div class="card" style="background: var(--accent-dark); color: var(--bg);">
+              <div class="mono" style="color: var(--accent); margin-bottom: 16px;">Tarification</div>
+              <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;">
+                <span style="font-size: 48px; font-weight: 600; letter-spacing: -2px;">290€</span>
+                <span class="body-small" style="color: rgba(255,255,255,0.6);">installation</span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 24px;">
+                <span style="font-size: 36px; font-weight: 600; letter-spacing: -1px;">59€</span>
+                <span class="body-small" style="color: rgba(255,255,255,0.6);">/mois</span>
+              </div>
+              <div class="divider" style="background: rgba(255,255,255,0.1); margin: 16px 0;"></div>
+              <p class="body-small" style="color: rgba(255,255,255,0.6);">Hébergement · Domaine · Maintenance · 2 modifs/mois · Formation</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Différenciation -->
+    <div class="slide" data-slide="4">
+      <div style="width: 100%; max-width: 1000px;">
+        <div class="phase-header">
+          <span class="phase-badge">Avantage</span>
+          <h2 class="heading">Pourquoi nous choisir ?</h2>
+        </div>
+        <div class="card-grid card-grid-2">
+          <div class="card">
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 16px;">vs Planity / Treatwell</h3>
+            <p class="body-small">Eux prennent des commissions et tu es sur leur annuaire. Nous, tu as <strong>TON site web</strong>, <strong>TON nom de domaine</strong>, et <strong>zéro commission</strong> sur tes RDV.</p>
+          </div>
+          <div class="card">
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 16px;">vs Fresha (gratuit)</h3>
+            <p class="body-small">Fresha est gratuit mais tu n'as pas de site vitrine professionnel. Nous livrons un <strong>site web complet</strong> avec ton identité visuelle.</p>
+          </div>
+          <div class="card">
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 16px;">vs Développeur freelance</h3>
+            <p class="body-small">Un freelance te facture 2000-5000€ et te laisse gérer seul. Nous, c'est <strong>clé en main</strong> : installation, maintenance, support inclus.</p>
+          </div>
+          <div class="card">
+            <h3 class="subheading" style="font-size: 20px; margin-bottom: 16px;">vs SMS / Instagram</h3>
+            <p class="body-small">Finis les DM perdus et les oublis. Tes clients réservent <strong>24/7 en ligne</strong>, avec rappels auto par email et SMS.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Stack & Industrialisation -->
+    <div class="slide" data-slide="5">
+      <div style="width: 100%; max-width: 1000px;">
+        <div class="phase-header">
+          <span class="phase-badge">Technique</span>
+          <h2 class="heading">Stack & Industrialisation</h2>
+        </div>
+        <div class="two-col">
+          <div>
+            <p class="mono" style="color: var(--accent); margin-bottom: 16px;">Stack cachée (white-label)</p>
+            <div class="list-item">
+              <span class="list-number">WP</span>
+              <span class="body-small">WordPress + Elementor Pro</span>
+            </div>
+            <div class="list-item">
+              <span class="list-number">AM</span>
+              <span class="body-small">AmeliaWP Pro — réservations, agenda, rappels</span>
+            </div>
+            <div class="list-item">
+              <span class="list-number">SEO</span>
+              <span class="body-small">Rank Math + cache WP Rocket</span>
+            </div>
+            <div class="list-item">
+              <span class="list-number">SEC</span>
+              <span class="body-small">Wordfence + UpdraftPlus + Complianz</span>
+            </div>
+          </div>
+          <div>
+            <p class="mono" style="color: var(--accent); margin-bottom: 16px;">Process industrialisé</p>
+            <div class="list-item">
+              <span class="check">✓</span>
+              <span class="body-small">Master template WordPress (5 pages figées)</span>
+            </div>
+            <div class="list-item">
+              <span class="check">✓</span>
+              <span class="body-small">Clonage en 2-3h par site client</span>
+            </div>
+            <div class="list-item">
+              <span class="check">✓</span>
+              <span class="body-small">Onboarding standardisé (formulaire Tally)</span>
+            </div>
+            <div class="list-item">
+              <span class="check">✓</span>
+              <span class="body-small">MainWP pour gestion multi-sites</span>
+            </div>
+            <div class="list-item">
+              <span class="check">✓</span>
+              <span class="body-small">Charte semi-figée (3-5 palettes, 2-3 polices)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Roadmap -->
+    <div class="slide" data-slide="6">
+      <div style="width: 100%; max-width: 1100px;">
+        <div class="phase-header">
+          <span class="phase-badge">Roadmap</span>
+          <h2 class="heading">Les 4 phases sur 90 jours</h2>
+        </div>
+        <div class="card-grid">
+          <div class="card" style="border-left: 3px solid var(--success);">
+            <div class="mono" style="color: var(--success); margin-bottom: 8px;">Semaines 1-2 ✓</div>
+            <h3 class="subheading" style="font-size: 18px; margin-bottom: 8px;">Phase 0 — Fondations</h3>
+            <p class="body-small">Cadrage business, kit juridique, identité marque. <strong>TERMINÉ</strong></p>
+          </div>
+          <div class="card">
+            <div class="mono" style="color: var(--accent); margin-bottom: 8px;">Semaines 3-4</div>
+            <h3 class="subheading" style="font-size: 18px; margin-bottom: 8px;">Phase 1 — Industrialisation</h3>
+            <p class="body-small">Hébergement, licences, master template, site démo "Institut Léa"</p>
+          </div>
+          <div class="card">
+            <div class="mono" style="color: var(--accent); margin-bottom: 8px;">Semaines 5-8</div>
+            <h3 class="subheading" style="font-size: 18px; margin-bottom: 8px;">Phase 2 — Mise en marché</h3>
+            <p class="body-small">Landing page, outils commerciaux, Instagram, client vitrine gratuit</p>
+          </div>
+          <div class="card">
+            <div class="mono" style="color: var(--accent); margin-bottom: 8px;">Semaines 9-12</div>
+            <h3 class="subheading" style="font-size: 18px; margin-bottom: 8px;">Phase 3 — Acquisition</h3>
+            <p class="body-small">Démarchage local (30 prospects), 5 DM/jour, objectif 3-5 clients payants</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Prochaines étapes -->
+    <div class="slide" data-slide="7">
+      <div style="width: 100%; max-width: 800px; text-align: center;">
+        <div class="badge badge-accent">Phase 1 — Industrialisation</div>
+        <h2 class="heading" style="margin: 24px 0;">Prochaines étapes immédiates</h2>
+        <div style="text-align: left; margin-top: 48px;">
+          <div class="list-item">
+            <span class="list-number">01</span>
+            <span class="body">Choisir et configurer l'hébergeur (o2switch ou Infomaniak)</span>
+          </div>
+          <div class="list-item">
+            <span class="list-number">02</span>
+            <span class="body">Acheter les licences (Amelia Developer, thème, builder)</span>
+          </div>
+          <div class="list-item">
+            <span class="list-number">03</span>
+            <span class="body">Construire le MASTER TEMPLATE WordPress (5 pages)</span>
+          </div>
+          <div class="list-item">
+            <span class="list-number">04</span>
+            <span class="body">Créer le site démo "Institut Léa" et le mettre en ligne</span>
+          </div>
+          <div class="list-item">
+            <span class="list-number">05</span>
+            <span class="body">Tester le process de clonage (objectif : 2-3h/site)</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <p class="body-small">Budget Phase 1 estimé : ~300-600€ (licences) + 80-120€/an (hébergement)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button onclick="prevSlide()">← Précédent</button>
+    <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">7</span></span>
+    <button onclick="nextSlide()">Suivant →</button>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 7;
+
+    function updateSlide() {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.querySelector(`[data-slide="${currentSlide}"]`).classList.add('active');
+      document.getElementById('currentSlide').textContent = currentSlide;
+      document.getElementById('progressBar').style.width = `${(currentSlide / totalSlides) * 100}%`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
